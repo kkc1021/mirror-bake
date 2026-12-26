@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en" translate="no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Mirror Bake · glTF 2.0</title>
+<style>
+:root{--paper:#f7f5ed;--ink:#193332;--sub:#4c625d;--muted:#d7dace;--amber:#ac391b;--jade:#12634f;--mono:'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 'Segoe UI','Microsoft YaHei',Arial,sans-serif}
+button,select{font:inherit;color:inherit;border:1px solid #92a79e;background:transparent;border-radius:7px;min-height:42px;padding:7px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #dc7e3d;outline-offset:3px}
+button:hover:not(:disabled){background:#e6ebe1}button:disabled{opacity:.46;cursor:default}
+button.primary{background:var(--ink);color:white;border-color:var(--ink);font-weight:600}button.primary:hover:not(:disabled){background:#22554e}
+main{max-width:1120px;width:91%;margin:auto}header,.row,.actions,footer,.readout{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,footer{justify-content:space-between}header{padding:21px 0 18px;border-bottom:1px solid var(--muted)}
+.brand{display:flex;align-items:center;gap:13px;font-size:24px;font-weight:700;letter-spacing:-.7px}
+.brand svg{width:41px;height:35px}.minor,.kicker,code{font-family:var(--mono);font-size:13px;line-height:1.6}
+.minor{color:var(--sub)}.kicker{font-weight:700;letter-spacing:1.2px;color:var(--jade)}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.9vw,55px);letter-spacing:-.04em;line-height:1.14;margin:11px 0 16px}
+h2{font-size:22px;letter-spacing:-.5px;overflow-wrap:anywhere}p{color:var(--sub)}.lead{max-width:770px;font-size:18px;line-height:1.55}
+.intro{padding:33px 0 25px}.mode{display:flex;padding:4px;border:1px solid var(--muted);border-radius:10px;background:#ebece3;gap:3px}
+.mode button{border:0;font-size:14px;min-height:34px}.mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 4px #29362e18;font-weight:600}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));color:#fff;background:#153835;border-radius:14px;overflow:hidden}
+.copy{padding:19px 22px 20px;position:relative;background:radial-gradient(#ecffe719 .9px,transparent 1px) center/18px 18px}
+.copy+.copy{border-left:1px solid #42645e}.copy svg{display:block;width:100%;height:156px;margin:6px auto 0;overflow:visible}
+.copy .small{color:#c1d6cf;font:13px var(--mono)}.copy .label{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.copy .status{font-size:16px;font-weight:650;color:#bdf4d2}.copy.bad .status{color:#ffc199}
+.copy .explain{font-size:14px;color:#d3e2de}.dot{font:20px var(--mono)}
+#help{margin:12px 0 25px;font-size:15px;min-height:24px}
+#inspection{padding:23px 25px;border:1px solid var(--muted);border-radius:14px;background:#fffefa}
+#controls{padding:7px 0 12px}.readout{gap:12px 24px;margin-top:6px;flex-wrap:wrap}
+.readout strong{font-size:23px;font-weight:650;margin-right:6px}.readout span{white-space:nowrap}
+.message{border-left:3px solid #c97144;margin:16px 0;padding:6px 10px;color:#723722;background:#fff3e7}
+table{font-size:15px;border-collapse:collapse;width:100%;text-align:left;margin:12px 0}
+tr{border-bottom:1px solid #dfe5dc}td,th{padding:12px 9px;vertical-align:top}td:first-child{font-family:var(--mono);overflow-wrap:anywhere;max-width:200px}
+th{font-size:13px;font-weight:600;color:#51655e}tr:last-child{border-bottom:none}
+.warn{color:var(--amber);font-weight:650}.good{color:var(--jade);font-weight:600}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:26px 0}
+.details h3{font-size:17px;margin-bottom:7px}.details p,footer{font-size:14px;color:var(--sub)}
+footer{padding:16px 0 30px;border-top:1px solid var(--muted)}
+.file{max-width:100%;word-break:break-word}.wrap{overflow-x:auto}
+#language{min-height:34px;padding:4px 11px}#pager{justify-content:space-between}
+[hidden]{display:none!important}select{max-width:260px}
+@media(max-width:780px){
+.intro{padding-top:22px}.lead{font-size:16px}.brand{font-size:21px}
+.copy{padding:15px 13px}.copy .label{display:block}.dot{display:none}
+.copy svg{height:105px}.copy .small{font-size:11px}.copy .status,.copy .explain{font-size:13px}
+#inspection{padding:16px}.details{grid-template-columns:1fr;gap:17px}
+}
+@media(max-width:580px){
+header{padding:13px 0}.actions .minor{display:none}main{width:92%}
+#board{grid-template-columns:1fr}.copy{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:17px;padding:14px 18px}
+.copy+.copy{border-left:0;border-top:1px solid #42645e}.copy svg{height:82px;grid-column:1;grid-row:1/4;margin:0}
+.copy .label,.copy .explain,.copy .status{grid-column:2}.copy .status{font-size:15px;margin:2px 0}
+.actions{gap:7px}.actions button{font-size:14px;padding:7px 10px}.readout{gap:6px 13px;font-size:14px}
+.readout strong{font-size:19px}h2{font-size:18px}#help{margin-bottom:18px}table{min-width:525px}
+.kicker{letter-spacing:.55px;font-size:11px}.mode{width:100%}.mode button{flex:1}
+}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 44 36" aria-hidden="true"><path fill="#106956" d="M1 4 19 18 1 32ZM43 4 25 18 43 32Z"/><path d="M22 1V35" stroke="#d3622f" stroke-width="2" stroke-dasharray="4 3"/></svg>Mirror Bake</div>
+<div class="actions"><span class="minor">glTF 2.0　/　GLB</span><button id="language">中文</button></div></header>
+<section class="intro">
+<div class="row"><p id="kicker" class="kicker"></p><div class="mode"><button id="raw" aria-pressed="true"></button><button id="correct" aria-pressed="false"></button></div></div>
+<h1 id="title"></h1><p class="lead" id="lead"></p>
+</section>
+<div id="board"></div>
+<p id="help" aria-live="polite"></p>
+<section id="inspection">
+<div class="row">
+  <div class="file"><div id="filelabel" class="kicker"></div><h2 id="filename"></h2></div>
+  <div class="actions">
+    <input id="input" type="file" accept=".gltf,.glb" hidden>
+    <button id="open" class="primary"></button><button id="reset" hidden></button>
+    <button id="save"></button>
+  </div>
+</div>
+<div id="controls"><select id="select" aria-label="Scene" hidden></select><div id="stats" class="readout"></div></div>
+<p id="message" role="status" class="message" hidden></p>
+<div class="wrap"><table id="table"><thead id="heads"></thead><tbody id="items"></tbody></table></div>
+<div class="row" id="pager" hidden><button id="prev"></button><span id="range" class="minor"></span><button id="next"></button></div>
+</section>
+<div class="details"><div><h3 id="what"></h3><p id="method"></p></div><div><h3 id="scope"></h3><p id="limits"></p></div></div>
+<footer><span id="local"></span><span class="minor">Mirror Bake · v1.0.0 · Apache-2.0</span></footer>
+</main>
+<script type="module">
+// SPDX-License-Identifier: Apache-2.0
+// Static glTF 2.0, metadata only. No URIs are followed. Matrices are column-major.
+class Unsupported extends Error {
+  constructor(code, at) {
+    super(code + " at " + at);
+    this.name = "Unsupported";
+    this.code = code;
+    this.at = at;
+  }
+}
+
+function check(ok, code, location) {
+  if (!ok) throw new Unsupported(code, location);
+}
+
+const ID = [1,0,0, 0,1,0, 0,0,1];
+const col = (m, i) => m.slice(3*i,3*i+3);
+const dot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = ([a,b,c],[d,e,f]) => [b*f-c*e,c*d-a*f,a*e-b*d];
+const norm = v => Math.hypot(...v);
+const mulVec = (m,[x,y,z]) => [0,1,2].map(i => m[i]*x + m[i+3]*y + m[i+6]*z);
+const multiply = (a,b) => [0,1,2].flatMap(i => mulVec(a,col(b,i)));
+function scaled(m) {
+  // Remove a positive uniform factor before multiplying. Only shape and sign matter.
+  const s = Math.max(...m.map(Math.abs));
+  return s ? m.map(x => x/s) : m;
+}
+
+const VOLUME_FLOOR = 1e-10;
+function orientation(m) {
+  const a = scaled(m);
+  const cols = [0,1,2].map(i => col(a,i));
+  const length = Math.max(...cols.map(norm));
+  const volume = dot(cols[0],cross(cols[1],cols[2]));
+  // An explicit refusal band, not a claim to measure a condition number.
+  if (!length || Math.abs(volume) <= VOLUME_FLOOR*length**3) return 0;
+  return Math.sign(volume);
+}
+
+function vector(x, n, at) {
+  check(Array.isArray(x) && x.length===n && x.every(Number.isFinite), "bad-vector", at);
+  return x;
+}
+
+function linear(node, at="node") {
+  if (node.matrix!==undefined) {
+    check(!["translation","scale","rotation"].some(k=>k in node),"mixed-matrix-and-trs",at);
+    const m = vector(node.matrix,16,at);
+    check(m[3]===0 && m[7]===0 && m[11]===0 && m[15]===1,"non-affine",at);
+    const a = scaled([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]);
+    // glTF requires a locally decomposable matrix. A composed world matrix may shear.
+    for (const [i,j] of [[0,1],[1,2],[0,2]]) {
+      const x=col(a,i), y=col(a,j);
+      check(Math.abs(dot(x,y))<=1e-5*norm(x)*norm(y),"local-shear",at);
+    }
+    return a;
+  }
+  if (node.translation!==undefined) vector(node.translation,3,at);
+  const s=scaled(vector(node.scale===undefined?[1,1,1]:node.scale,3,at));
+  const q=vector(node.rotation===undefined?[0,0,0,1]:node.rotation,4,at);
+  const n=norm(q);
+  check(Math.abs(n-1)<=1e-5,"non-unit-rotation",at);
+  const [x,y,z,w]=q.map(v=>v/n);
+  const r=[
+    1-2*(y*y+z*z), 2*(x*y+z*w), 2*(x*z-y*w),
+    2*(x*y-z*w), 1-2*(x*x+z*z), 2*(y*z+x*w),
+    2*(x*z+y*w), 2*(y*z-x*w), 1-2*(x*x+y*y),
+  ];
+  return r.map((v,i)=>v*s[Math.floor(i/3)]);
+}
+
+function lookup(list, id, label) {
+  check(Array.isArray(list) && Number.isSafeInteger(id) && id>=0 &&
+    id<list.length && list[id] && typeof list[id]==="object" && !Array.isArray(list[id]),
+    "bad-index",label);
+  return list[id];
+}
+
+function nonemptyOptionalArray(value, name) {
+  if (value===undefined) return false;
+  check(Array.isArray(value),"bad-array",name);
+  return value.length>0;
+}
+
+function accessor(doc, key, type, at) {
+  const a=lookup(doc.accessors,key,at);
+  check(a.type===type && Number.isSafeInteger(a.count) && a.count>0,"accessor-shape",at);
+  return a;
+}
+
+function inspect(doc,p,at,sign) {
+  check(p && typeof p==="object" && (p.mode===undefined || p.mode===4),"triangles-only",at);
+  check(!nonemptyOptionalArray(p.targets,at+".targets"),"morph-targets",at);
+  const attrs=p.attributes;
+  check(attrs && typeof attrs==="object" && !Array.isArray(attrs),"attributes",at);
+  const pos=accessor(doc,attrs.POSITION,"VEC3",at+".POSITION");
+  let count=pos.count;
+  const indexed=p.indices!==undefined;
+  if (indexed) {
+    const indices=accessor(doc,p.indices,"SCALAR",at+".indices");
+    check([5121,5123,5125].includes(indices.componentType),"index-type",at);
+    count=indices.count;
+  }
+  check(count%3===0,"triangle-count",at);
+  for (const [name,key] of Object.entries(attrs)) {
+    check(lookup(doc.accessors,key,at+".attribute").count===pos.count,"attribute-count",at);
+    if (name==="NORMAL" || name==="TANGENT") {
+      accessor(doc,key,name==="NORMAL"?"VEC3":"VEC4",at+"."+name);
+    }
+    check(!/^(JOINTS|WEIGHTS)_/.test(name),"skin-attributes",at);
+  }
+  const normal=attrs.NORMAL!==undefined, tangent=attrs.TANGENT!==undefined;
+  check(!tangent || normal,"tangent-without-normal",at);
+  const mat=p.material===undefined?{}:lookup(doc.materials,p.material,at+".material");
+  const doubleSided=mat.doubleSided===true;
+  return {
+    triangles:count/3, indexed, doubleSided, normal, tangent,
+    order: !sign?"hold":sign>0?"keep":indexed?"swap-indices":"swap-attribute-rows",
+    tangentW:!sign?"hold":!tangent?"absent":sign<0?"negate":"keep",
+  };
+}
+
+function plan(doc, opts={}) {
+  check(doc?.asset?.version==="2.0","gltf-2-only","asset");
+  check(!nonemptyOptionalArray(doc.animations,"animations"),"animated-file","animations");
+  check(!nonemptyOptionalArray(doc.extensionsRequired,"extensionsRequired"),"required-extension","extensionsRequired");
+  const scene=opts.scene!==undefined?opts.scene:doc.scene!==undefined?doc.scene:
+    (doc.scenes?.length===1?0:undefined);
+  check(scene!==undefined,"choose-scene","scenes");
+  const roots=lookup(doc.scenes,scene,"scene").nodes;
+  check(Array.isArray(roots) && roots.length>0,"empty-scene","scene.nodes");
+  const stack=roots.map(id=>({id,parent:ID,path:[]})).reverse();
+  const seen=new Set(), instances=[], byMesh=new Map();
+  let samples=0;
+  while(stack.length) {
+    const {id,parent,path}=stack.pop();
+    const n=lookup(doc.nodes,id,"nodes");
+    const at="nodes["+id+"]";
+    check(!seen.has(id),"node-revisited",at);
+    check(path.length<256 && seen.size<100000,"scene-limit",at);
+    seen.add(id);
+    check(n.skin===undefined && n.weights===undefined,"deformed-node",at);
+    check(n.extensions?.EXT_mesh_gpu_instancing===undefined,"gpu-instancing",at);
+    const next=path.concat(id);
+    const local=linear(n,at), world=scaled(multiply(parent,local));
+    if (n.mesh!==undefined) {
+      const m=lookup(doc.meshes,n.mesh,at+".mesh"), sign=orientation(world);
+      check(m.weights===undefined,"morph-weights",at);
+      check(Array.isArray(m.primitives) && m.primitives.length,"missing-primitives",at);
+      samples+=m.primitives.length;
+      check(samples<=50000,"primitive-limit",at);
+      const primitives=m.primitives.map((p,i)=>inspect(doc,p,at+".primitive["+i+"]",sign));
+      instances.push({node:id,path:next,mesh:n.mesh,localSign:orientation(local),worldSign:sign,primitives});
+      if (!byMesh.has(n.mesh)) byMesh.set(n.mesh,[]);
+      byMesh.get(n.mesh).push([id,sign]);
+    }
+    if (n.children!==undefined) {
+      check(Array.isArray(n.children) && n.children.length<=100000,"bad-children",at);
+      check(stack.length+n.children.length<=100000,"scene-limit",at);
+      for (let j=n.children.length-1;j>=0;j--)
+        stack.push({id:n.children[j],parent:world,path:next});
+    }
+  }
+  check(instances.length,"no-mesh","scene");
+  const shared=[];
+  for(const [mesh,uses] of byMesh) {
+    if (uses.length>1) shared.push({mesh,nodes:uses.map(([i])=>i),
+      mixedParity:uses.some(([,s])=>s===1) && uses.some(([,s])=>s===-1)});
+  }
+  const count=s=>instances.filter(row=>row.worldSign===s).length;
+  return {schema:"mirror-bake/1",scene,operation:"flatten-to-identity",volumeFloor:VOLUME_FLOOR,
+    totals:{instances:instances.length,keep:count(1),reverse:count(-1),hold:count(0)},
+    shared,instances};
+}
+
+// Accept an embedded GLB JSON chunk or UTF-8 glTF. No accessor payloads are read.
+function parseFile(bytes) {
+  const data = new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let json=data;
+  if (data.length>=4 && data[0]===103 && data[1]===108 && data[2]===84 && data[3]===70) {
+    const d=new DataView(data.buffer,data.byteOffset,data.byteLength);
+    const get=i=>d.getUint32(i,true);
+    check(data.length>=20 && get(4)===2 && get(8)===data.length &&
+      get(16)===0x4e4f534a && get(12)%4===0 && get(12)<=data.length-20,"bad-glb","header");
+    json=data.subarray(20,20+get(12));
+  }
+  check(json.length<=32*1024*1024,"json-over-32-mib","header");
+  let doc;
+  try {doc=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(json))}
+  catch {throw new Unsupported("invalid-json","header")}
+  return doc;
+}
+
+const fixture={"asset":{"version":"2.0","generator":"Mirror Bake fixture"},"scene":0,"scenes":[{"nodes":[0,1,3]}],"nodes":[{"name":"East","mesh":0,"translation":[-2.45,0,0]},{"name":"Reflected parent","matrix":[-1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"children":[2]},{"name":"West","mesh":0},{"name":"Reflected parent B","scale":[-1,1,1],"translation":[2.45,0,0],"children":[4]},{"name":"East again","scale":[-1,1,1],"mesh":0}],"meshes":[{"name":"Enamel sign","primitives":[{"attributes":{"POSITION":0,"NORMAL":1,"TANGENT":2,"TEXCOORD_0":3},"indices":4,"material":0}]}],"images":[{"uri":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAHElEQVR4nGNo2P8OCb2FIwYyJBzeIaG3cEQPCQBpS3dJS3WVPgAAAABJRU5ErkJggg=="}],"textures":[{"source":0}],"materials":[{"normalTexture":{"index":0},"pbrMetallicRoughness":{"baseColorFactor":[0.02,0.44,0.31,1],"metallicFactor":0.2,"roughnessFactor":0.43}}],"accessors":[{"bufferView":0,"componentType":5126,"count":7,"type":"VEC3","min":[-1,-0.6200000047683716,0],"max":[1,0.6200000047683716,0]},{"bufferView":1,"componentType":5126,"count":7,"type":"VEC3"},{"bufferView":2,"componentType":5126,"count":7,"type":"VEC4"},{"bufferView":3,"componentType":5126,"count":7,"type":"VEC2"},{"bufferView":4,"componentType":5123,"count":15,"type":"SCALAR"}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":84,"target":34962},{"buffer":0,"byteOffset":84,"byteLength":84,"target":34962},{"buffer":0,"byteOffset":168,"byteLength":112,"target":34962},{"buffer":0,"byteOffset":280,"byteLength":56,"target":34962},{"buffer":0,"byteOffset":336,"byteLength":30,"target":34963}],"buffers":[{"byteLength":366,"uri":"data:application/octet-stream;base64,AACAvx+Fa74AAAAAzcxMPh+Fa74AAAAAzcxMPlK4Hr8AAAAAAACAPwAAAAAAAAAAzcxMPlK4Hj8AAAAAzcxMPh+Faz4AAAAAAACAvx+Faz4AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAPwAAAAC4HsU+mpkZP7gexT6amRk/XI9CPgAAgD8AAAA/mpkZPylcTz+amRk/pHAdPwAAAACkcB0/AAABAAUAAAAFAAYAAgADAAEAAQADAAUABQADAAQA"}]};
+// SPDX-License-Identifier: Apache-2.0
+// Inlined by scripts/viewer.mjs. The diagram always uses the built-in sign, never user content.
+const $=id=>document.getElementById(id);
+const samplePlan=plan(fixture);
+let zh=navigator.language.toLowerCase().startsWith("zh"), corrected=false;
+let model=fixture, fileName="mirrors.gltf", chosen=0, report=null, page=0, failure="", generation=0;
+const PAGE=20;
+const say=(en,cn)=>zh?cn:en;
+function set(id,en,cn){$(id).textContent=say(en,cn)}
+
+function arrow(instance) {
+  const prim=fixture.meshes[0].primitives[0],sign=instance.worldSign;
+  const raw=Uint8Array.from(atob(fixture.buffers[0].uri.split(",")[1]),ch=>ch.charCodeAt(0));
+  const data=new DataView(raw.buffer);
+  const pos=fixture.accessors[prim.attributes.POSITION],base=fixture.bufferViews[pos.bufferView].byteOffset;
+  const ind=fixture.accessors[prim.indices],ib=fixture.bufferViews[ind.bufferView].byteOffset;
+  const point=i=>[sign*data.getFloat32(base+i*12,true),data.getFloat32(base+i*12+4,true)];
+  const project=([x,y])=>[144+100*x+20*y,79-91*y+9*x].map(v=>v.toFixed(1)).join(",");
+  let faces="",visible=0;
+  const fills=["#4bd5ad","#54dfb9","#65e9bd","#36be99","#70edc3"];
+  for(let i=0;i<ind.count;i+=3) {
+    const corners=[0,1,2].map(n=>point(data.getUint16(ib+2*(i+n),true)));
+    if(corrected && instance.primitives[0].order==="swap-indices")
+      [corners[1],corners[2]]=[corners[2],corners[1]];
+    const [[a,b],[c,d],[e,f]]=corners;
+    const front=(c-a)*(f-b)-(d-b)*(e-a)>0;
+    visible+=Number(front);
+    const color=front?'fill="'+fills[i/3]+'" stroke="#b8f6da"':'fill="#703f2c" fill-opacity=".19" stroke="#ffb084" stroke-dasharray="5 4"';
+    faces+='<polygon points="'+corners.map(project).join(" ")+'" '+color+' stroke-linejoin="round"/>';
+  }
+  const outline=Array.from({length:pos.count},(_,i)=>project(point(i))).join(" ");
+  return {visible,art:'<svg viewBox="0 0 288 160" aria-hidden="true">'+
+    '<path d="M12 79H276 M144 8V152" stroke="#cae6db" opacity=".18" stroke-dasharray="4 5"/>'+
+    (visible?'<polygon points="'+outline+'" transform="translate(0 7)" fill="#167b64"/>':'')+faces+
+    '<polygon points="'+outline+'" fill="none" stroke="'+(visible?'#bdffe3':'#ffc39f')+'" stroke-width="1.5" stroke-linejoin="round"/>'+
+    '</svg>'};
+}
+
+function board() {
+  $("raw").setAttribute("aria-pressed",String(!corrected));
+  $("correct").setAttribute("aria-pressed",String(corrected));
+  $("board").replaceChildren();
+  for (const [i,row] of samplePlan.instances.entries()) {
+    const {visible,art}=arrow(row);
+    const x=document.createElement("div");
+    x.className="copy"+(!visible?" bad":"");
+    const label=[say("Original","原始实例"),say("One reflection","一次镜像"),say("Two reflections","两次镜像")][i];
+    // All interpolated values here are from the embedded fixture and fixed labels.
+    x.innerHTML='<div class="label"><span class="small">0'+(i+1)+'　'+label+'</span><span class="dot">'+
+      (row.worldSign<0?"−":"+")+'</span></div>'+art+
+      '<div class="status">'+(visible?say("5 of 5 faces visible","5 个面均可见"):say("0 of 5 faces visible","5 个面全部被剔除"))+'</div>'+
+      '<div class="explain">'+(row.worldSign>0?say("Keep order and w","保留面顺序和 w"):
+      corrected?say("Swap 1 ↔ 2 and negate w","交换角点 1 与 2，w 取反"):say("Back faces shown in outline","虚线勾出被剔除的面"))+'</div>';
+    $("board").append(x);
+  }
+  if (corrected) set("help","The westbound sign now faces the camera. In a bake, also negate its tangent w so normal-map lighting follows the reflection.","朝西的路标现在正面朝向相机。实际烘焙时还要把它的切线 w 取反，让法线贴图的光照方向正确。");
+  else set("help","The middle sign faces away after flattening. The third sign survives because the second reflection cancels the first.","直接烘焙后，中间的路标背对相机。最右侧的两次镜像互相抵消，所以仍然可见。");
+}
+
+function addText(parent,tag,content,cls=""){
+  const e=document.createElement(tag);e.textContent=content;
+  if(cls)e.className=cls;
+  parent.append(e);return e;
+}
+
+function inspectSelection() {
+  report=null;page=0;
+  if (model && chosen!==null) {
+    try {report=plan(model,{scene:chosen});failure=""}
+    catch(e){failure=e instanceof Unsupported?e.code:"input-error"}
+  }
+  render();
+}
+function render() {
+  const current=$("select");
+  current.replaceChildren();
+  const N=Array.isArray(model?.scenes)?model.scenes.length:0;
+  current.hidden=N<=1;
+  if (N>1) {
+    if(chosen===null) current.add(new Option(say("Choose a scene","选择要分析的场景"),""));
+    for(let i=0;i<N;i++) current.add(new Option(say("Scene ","场景 ")+i,String(i)));
+    current.value=chosen===null?"":String(chosen);
+  }
+  $("filename").textContent=fileName;
+  $("reset").hidden=model===fixture;
+  $("save").disabled=!report;
+  $("table").hidden=!report;
+  $("stats").replaceChildren();
+  $("pager").hidden=true;$("items").replaceChildren();$("heads").replaceChildren();
+  const msg=$("message");msg.hidden=true;
+  if(!report) {
+    msg.hidden=false;
+    msg.textContent=chosen===null&&model?say("Choose a scene above to compute a plan.","请先在上方选择场景。"):
+      say("No plan produced. Check the format and the supported scope below. ","未生成方案，请检查格式及下方的适用范围。")+failure;
+    return;
+  }
+  const labels=[say("instances","个实例"),say("keep","个保留"),say("reverse","个翻面"),say("hold","个暂缓")];
+  ["instances","keep","reverse","hold"].forEach((key,i)=>{
+    const span=addText($("stats"),"span","");
+    addText(span,"strong",report.totals[key],report.totals[key]&&i>=2?"warn":"");
+    span.append(labels[i]);
+  });
+  const notes=[];
+  if (report.totals.hold) notes.push(say("Hold the affected instances. A transform is collapsed or too close to the volume limit.","请暂缓处理标记的实例。变换已经塌缩或接近体积阈值。"));
+  const mixed=report.shared.filter(entry=>entry.mixedParity).length;
+  if(mixed) notes.push(say(mixed+" shared mesh group(s) have opposite winding. Write separate outputs for each baked transform.",mixed+" 组共用网格的实例朝向相反。按变换分别写到新网格，避免直接修改共享数据。"));
+  if(notes.length) {msg.hidden=false;msg.textContent=notes.join(" ")}
+  const h=document.createElement("tr");$("heads").append(h);
+  for(const title of [say("Node path","节点路径"),say("Mesh / primitive","网格 / 图元"),say("Local → world","局部 → 世界"),say("Triangle order","面顺序"),say("Tangent w","切线 w")])
+    addText(h,"th",title).scope="col";
+  const sign=v=>v===1?"+":v===-1?"−":"?";
+  const dict={keep:say("Keep","保留"),negate:say("Negate","取反"),hold:say("Hold","暂缓"),absent:say("Absent","无此属性"),
+    "swap-indices":say("Swap indices 1 ↔ 2","交换索引 1 ↔ 2"),"swap-attribute-rows":say("Swap all rows 1 ↔ 2","交换整行属性 1 ↔ 2")};
+  let cursor=0;
+  for(const row of report.instances) {
+    for(const [i,p] of row.primitives.entries()){
+      const at=cursor++;
+      if(at<page*PAGE || at>=(page+1)*PAGE)continue;
+      const r=document.createElement("tr");$("items").append(r);
+      addText(r,"td",row.path.join(" / "));
+      addText(r,"td",row.mesh+" / "+i);
+      addText(r,"td",sign(row.localSign)+" → "+sign(row.worldSign));
+      addText(r,"td",dict[p.order],row.worldSign===1?"good":"warn");
+      addText(r,"td",dict[p.tangentW]);
+    }
+  }
+  $("pager").hidden=cursor<=PAGE;
+  $("prev").disabled=page===0;$("next").disabled=(page+1)*PAGE>=cursor;
+  $("range").textContent=(page*PAGE+1)+"–"+Math.min((page+1)*PAGE,cursor)+" / "+cursor;
+}
+
+function language(){
+  document.documentElement.lang=zh?"zh-CN":"en";
+  $("language").textContent=zh?"English":"中文";
+  set("kicker","01  /  THREE COPIES OF ONE MESH","01  /  共用一份网格的三个实例");
+  set("raw","Raw bake","直接烘焙");set("correct","Corrected bake","按方案修正");
+  set("title","Which sign disappears?","哪一块路标会消失？");
+  set("lead","This example bakes every transform into vertex positions, then resets the nodes. The camera looks along −Z. The dashed outline marks triangles removed by back-face culling.","示例将所有层级的变换写入顶点坐标，再把节点变换重置。相机朝 −Z 方向看，虚线表示背面剔除后消失的三角面。");
+  set("filelabel","02  /  STATIC BAKE PLAN","02  /  静态模型烘焙方案");
+  set("open","Open glTF or GLB","打开 glTF 或 GLB");set("reset","Use example","恢复示例");
+  set("save","Save plan","保存方案");set("next","Next","下一页");set("prev","Previous","上一页");
+  set("what","When to use the plan","适用时机");
+  set("method","Apply these steps only when flattening geometry to identity. For a scene rendered with its original node transforms, leave the mesh intact. Corners use zero-based numbering. The diagram above always shows the included example.","只有把变换烘焙进网格并重置为单位矩阵时才适用。若渲染时仍保留原来的节点变换，请保持网格原状。角点从 0 编号。上图始终展示内置示例。");
+  set("scope","Read-only scope","只读检查范围");
+  set("limits","One static glTF 2.0 scene, independent triangles. No animation, skin, morph targets, GPU instancing or required extensions. Reads metadata only. Files up to 256 MiB, with at most 32 MiB of JSON. Use the CLI for Knolo evidence.","检查单个静态 glTF 2.0 场景的独立三角面。暂不支持动画、蒙皮、形态键、GPU 实例及必需扩展。仅分析元数据。文件上限 256 MiB，JSON 上限 32 MiB。Knolo 回执需使用命令行生成。");
+  set("local","Offline · Files stay on this device · No asset writes","离线运行 · 不上传文件 · 不修改模型");
+  board();render();
+}
+
+$("language").onclick=()=>{zh=!zh;language()};
+$("raw").onclick=()=>{corrected=false;board()};
+$("correct").onclick=()=>{corrected=true;board()};
+$("prev").onclick=()=>{page--;render()};
+$("next").onclick=()=>{page++;render()};
+$("open").onclick=()=>$("input").click();
+$("select").onchange=()=>{chosen=$("select").value===""?null:Number($("select").value);inspectSelection()};
+$("reset").onclick=()=>{generation++;model=fixture;fileName="mirrors.gltf";chosen=0;inspectSelection()};
+$("input").onchange=async()=>{
+  const file=$("input").files[0];if(!file)return;
+  $("input").value="";
+  const sequence=++generation;
+  $("save").disabled=true;
+  try {
+    if (file.size>256*1024*1024)throw new Unsupported("file-limit","file");
+    const b=await file.arrayBuffer();
+    if(sequence!==generation)return;
+    model=parseFile(new Uint8Array(b));
+    if(!Array.isArray(model?.scenes)||!model.scenes.length||model.scenes.length>4096)
+      throw new Unsupported("scene-count","file");
+    chosen=Number.isInteger(model.scene)?model.scene:model.scenes.length===1?0:null;
+    failure="";
+  } catch(e){
+    if(sequence!==generation)return;
+    failure=e instanceof Unsupported?e.code:"input-error";model=null;chosen=0;
+  }
+  fileName=file.name;inspectSelection();
+};
+$("save").onclick=()=>{
+  if(!report)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+"\n"],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="mirror-plan.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+report=samplePlan;language();
+
+</script>
+</html>

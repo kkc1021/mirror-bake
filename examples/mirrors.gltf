@@ -1,0 +1,204 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Mirror Bake fixture"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0,
+        1,
+        3
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "East",
+      "mesh": 0,
+      "translation": [
+        -2.45,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Reflected parent",
+      "matrix": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "children": [
+        2
+      ]
+    },
+    {
+      "name": "West",
+      "mesh": 0
+    },
+    {
+      "name": "Reflected parent B",
+      "scale": [
+        -1,
+        1,
+        1
+      ],
+      "translation": [
+        2.45,
+        0,
+        0
+      ],
+      "children": [
+        4
+      ]
+    },
+    {
+      "name": "East again",
+      "scale": [
+        -1,
+        1,
+        1
+      ],
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Enamel sign",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "images": [
+    {
+      "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAHElEQVR4nGNo2P8OCb2FIwYyJBzeIaG3cEQPCQBpS3dJS3WVPgAAAABJRU5ErkJggg=="
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    }
+  ],
+  "materials": [
+    {
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.02,
+          0.44,
+          0.31,
+          1
+        ],
+        "metallicFactor": 0.2,
+        "roughnessFactor": 0.43
+      }
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 7,
+      "type": "VEC3",
+      "min": [
+        -1,
+        -0.6200000047683716,
+        0
+      ],
+      "max": [
+        1,
+        0.6200000047683716,
+        0
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 7,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 7,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 7,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 15,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 84,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 84,
+      "byteLength": 84,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 168,
+      "byteLength": 112,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 280,
+      "byteLength": 56,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 336,
+      "byteLength": 30,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 366,
+      "uri": "data:application/octet-stream;base64,AACAvx+Fa74AAAAAzcxMPh+Fa74AAAAAzcxMPlK4Hr8AAAAAAACAPwAAAAAAAAAAzcxMPlK4Hj8AAAAAzcxMPh+Faz4AAAAAAACAvx+Faz4AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAPwAAAAC4HsU+mpkZP7gexT6amRk/XI9CPgAAgD8AAAA/mpkZPylcTz+amRk/pHAdPwAAAACkcB0/AAABAAUAAAAFAAYAAgADAAEAAQADAAUABQADAAQA"
+    }
+  ]
+}

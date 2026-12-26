@@ -1,0 +1,87 @@
+{
+  "schema": "mirror-bake/1",
+  "scene": 0,
+  "operation": "flatten-to-identity",
+  "volumeFloor": 1e-10,
+  "totals": {
+    "instances": 3,
+    "keep": 2,
+    "reverse": 1,
+    "hold": 0
+  },
+  "shared": [
+    {
+      "mesh": 0,
+      "nodes": [
+        0,
+        2,
+        4
+      ],
+      "mixedParity": true
+    }
+  ],
+  "instances": [
+    {
+      "node": 0,
+      "path": [
+        0
+      ],
+      "mesh": 0,
+      "localSign": 1,
+      "worldSign": 1,
+      "primitives": [
+        {
+          "triangles": 5,
+          "indexed": true,
+          "doubleSided": false,
+          "normal": true,
+          "tangent": true,
+          "order": "keep",
+          "tangentW": "keep"
+        }
+      ]
+    },
+    {
+      "node": 2,
+      "path": [
+        1,
+        2
+      ],
+      "mesh": 0,
+      "localSign": 1,
+      "worldSign": -1,
+      "primitives": [
+        {
+          "triangles": 5,
+          "indexed": true,
+          "doubleSided": false,
+          "normal": true,
+          "tangent": true,
+          "order": "swap-indices",
+          "tangentW": "negate"
+        }
+      ]
+    },
+    {
+      "node": 4,
+      "path": [
+        3,
+        4
+      ],
+      "mesh": 0,
+      "localSign": -1,
+      "worldSign": 1,
+      "primitives": [
+        {
+          "triangles": 5,
+          "indexed": true,
+          "doubleSided": false,
+          "normal": true,
+          "tangent": true,
+          "order": "keep",
+          "tangentW": "keep"
+        }
+      ]
+    }
+  ]
+}

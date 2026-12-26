@@ -1,0 +1,29 @@
+{
+  "name": "mirror-bake",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Detect instance winding and tangent changes before flattening a static glTF scene, with local Knolo evidence.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "test": "node scripts/viewer.mjs --check && node --test \"tests/*.test.mjs\"",
+    "evidence": "node scripts/evidence.mjs",
+    "replay": "node scripts/evidence.mjs --verify examples/mirrors.gltf proof",
+    "demo": "node cli.mjs examples/mirrors.gltf",
+    "viewer": "node scripts/viewer.mjs"
+  },
+  "dependencies": {
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4",
+    "@knolo/core": "6.2.4",
+    "@knolo/tools": "0.2.2"
+  },
+  "devDependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "@knolo/box": "0.1.2"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

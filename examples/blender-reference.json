@@ -1,0 +1,36 @@
+{
+  "blender": "5.3.1",
+  "original": [
+    {
+      "x": -2.45,
+      "worldSign": 1,
+      "triangles": 5,
+      "reversedBefore": 0,
+      "wrongBitangentsBefore": 0,
+      "alignedAfter": 5
+    },
+    {
+      "x": 0.0,
+      "worldSign": -1,
+      "triangles": 5,
+      "reversedBefore": 5,
+      "wrongBitangentsBefore": 5,
+      "alignedAfter": 5
+    },
+    {
+      "x": 2.45,
+      "worldSign": 1,
+      "triangles": 5,
+      "reversedBefore": 0,
+      "wrongBitangentsBefore": 0,
+      "alignedAfter": 5
+    }
+  ],
+  "extraInstance": "TurnedChild",
+  "expectedAfterExport": {
+    "instances": 4,
+    "keep": 2,
+    "reverse": 2,
+    "hold": 0
+  }
+}
